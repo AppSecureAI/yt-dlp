@@ -1,5 +1,6 @@
 import json
 import math
+import os
 import re
 
 from .aws import AWSIE
@@ -18,7 +19,15 @@ from ..utils import (
 class ShahidBaseIE(AWSIE):
     _AWS_PROXY_HOST = 'api2.shahid.net'
     _AWS_API_KEY = '2RRtuMHx95aNI1Kvtn2rChEuwsCogUd4samGPjLh'
+    _AWS_ACCESS_KEY_ENV = 'SHAHID_AWS_ACCESS_KEY'
+    _AWS_SECRET_KEY_ENV = 'SHAHID_AWS_SECRET_KEY'
     _VALID_URL_BASE = r'https?://shahid\.mbc\.net/[a-z]{2}/'
+
+    def _get_aws_credentials(self):
+        return {
+            'access_key': os.environ.get(self._AWS_ACCESS_KEY_ENV, ''),
+            'secret_key': os.environ.get(self._AWS_SECRET_KEY_ENV, ''),
+        }
 
     def _handle_error(self, e):
         fail_data = self._parse_json(
@@ -33,11 +42,12 @@ class ShahidBaseIE(AWSIE):
         query = {}
         if request:
             query['request'] = json.dumps(request)
+        credentials = self._get_aws_credentials()
         try:
             return self._aws_execute_api({
                 'uri': '/proxy/v2/' + path,
-                'access_key': 'AKIAI6X4TYCIXM2B7MUQ',
-                'secret_key': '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',
+                'access_key': credentials['access_key'],
+                'secret_key': credentials['secret_key'],
             }, video_id, query)
         except ExtractorError as e:
             if isinstance(e.cause, HTTPError):
