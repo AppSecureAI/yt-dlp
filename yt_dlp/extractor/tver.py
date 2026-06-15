@@ -1,4 +1,5 @@
 import datetime as dt
+import os
 
 from .streaks import StreaksBaseIE
 from ..utils import (
@@ -303,13 +304,19 @@ class TVerOlympicIE(StreaksBaseIE):
         },
     }]
 
+    _OLYMPIC_LIVE_API_KEY = os.environ.get('TVER_OLYMPIC_LIVE_API_KEY')
+    _OLYMPIC_VIDEO_API_KEY = os.environ.get('TVER_OLYMPIC_VIDEO_API_KEY')
+
     def _real_extract(self, url):
         video_type, video_id = self._match_valid_url(url).group('type', 'id')
         live_from_start = self.get_param('live_from_start')
 
         if video_type == 'live':
             project_id = 'tver-olympic-live'
-            api_key = 'a35ebb1ca7d443758dc7fcc5d99b1f72'
+            api_key = self._OLYMPIC_LIVE_API_KEY
+            if not api_key:
+                raise ExtractorError(
+                    'TVER_OLYMPIC_LIVE_API_KEY environment variable is not set', expected=True)
             olympic_data = traverse_obj(self._download_json(
                 f'{self._API_BASE}/live/{video_id}', video_id), ('contents', 'live', {dict}))
             media_id = traverse_obj(olympic_data, ('video_id', {str}))
@@ -346,7 +353,10 @@ class TVerOlympicIE(StreaksBaseIE):
                         'This program is no longer available', expected=True)
         else:
             project_id = 'tver-olympic'
-            api_key = '4b55a4db3cce4ad38df6dd8543e3e46a'
+            api_key = self._OLYMPIC_VIDEO_API_KEY
+            if not api_key:
+                raise ExtractorError(
+                    'TVER_OLYMPIC_VIDEO_API_KEY environment variable is not set', expected=True)
             media_id = video_id
             live_status = 'not_live'
             olympic_data = traverse_obj(self._download_json(
