@@ -6,6 +6,7 @@ FROM $BUILDIMAGE AS build
 
 WORKDIR /yt-dlp
 COPY build.sh /build.sh
+USER nobody
 ENTRYPOINT ["/build.sh"]
 
 
@@ -13,4 +14,5 @@ FROM $VERIFYIMAGE AS verify
 
 WORKDIR /testing
 COPY verify.sh /verify.sh
+USER nobody
 ENTRYPOINT ["/verify.sh"]
