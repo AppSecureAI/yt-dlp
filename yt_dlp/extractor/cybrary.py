@@ -1,3 +1,5 @@
+import os
+
 from .common import InfoExtractor
 from ..utils import (
     ExtractorError,
@@ -9,7 +11,6 @@ from ..utils import (
 
 
 class CybraryBaseIE(InfoExtractor):
-    _API_KEY = 'AIzaSyCX9ru6j70PX2My1Eq6Q1zoMAhuTdXlzSw'
     _ENDPOINTS = {
         'course': 'https://app.cybrary.it/courses/api/catalog/browse/course/{}',
         'course_enrollment': 'https://app.cybrary.it/courses/api/catalog/{}/enrollment',
@@ -20,9 +21,12 @@ class CybraryBaseIE(InfoExtractor):
     _NETRC_MACHINE = 'cybrary'
     _TOKEN = None
 
+    def _get_api_key(self):
+        return os.environ.get('CYBRARY_FIREBASE_API_KEY', '')
+
     def _perform_login(self, username, password):
         CybraryBaseIE._TOKEN = self._download_json(
-            f'https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={self._API_KEY}',
+            f'https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={self._get_api_key()}',
             None, data=urlencode_postdata({'email': username, 'password': password, 'returnSecureToken': True}),
             note='Logging in')['idToken']
 
