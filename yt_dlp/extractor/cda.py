@@ -162,7 +162,7 @@ class CDAIE(InfoExtractor):
         password_hash = base64.urlsafe_b64encode(hmac.new(
             b's01m1Oer5IANoyBXQETzSOLWXgWs01m1Oer5bMg5xrTMMxRZ9Pi4fIPeFgIVRZ9PeXL8mPfXQETZGUAN5StRZ9P',
             ''.join(f'{bytes((bt & 255, )).hex():0>2}'
-                    for bt in hashlib.md5(password.encode()).digest()).encode(),
+                    for bt in hashlib.md5(password.encode(), usedforsecurity=False).digest()).encode(),
             hashlib.sha256).digest()).decode().replace('=', '')
 
         token_res = self._download_json(
