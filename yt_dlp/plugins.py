@@ -173,6 +173,8 @@ def directories():
 
 
 def iter_modules(subpackage):
+    if not all(part.isidentifier() for part in subpackage.split('.')):
+        return
     fullname = f'{PACKAGE_NAME}.{subpackage}'
     with contextlib.suppress(ModuleNotFoundError):
         pkg = importlib.import_module(fullname)
